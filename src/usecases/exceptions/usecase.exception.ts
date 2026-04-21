@@ -7,5 +7,6 @@ export class UsecaseException extends Exception {
     context: string,
   ) {
     super(internalMessage, externalMessage, context);
+    this.name = UsecaseException.name;
   }
 }
