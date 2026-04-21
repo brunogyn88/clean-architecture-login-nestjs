@@ -1,7 +1,6 @@
 import { UserGateway } from 'src/domain/repositories/user.gateway';
 import { JwtService } from 'src/infra/services/jwt/jwt.service';
-import { Utils } from 'src/shared/utils/utils';
-import { UserNotFoundUsecaseException } from 'src/usecases/exceptions/user-not-found.usecase.exception';
+import { CredentialsNotValidUsecaseException } from 'src/usecases/exceptions/credentials-not-valid.usecase.exception';
 import { Usecase } from 'src/usecases/usecase';
 
 export type LoginUserInput = {
@@ -10,7 +9,8 @@ export type LoginUserInput = {
 };
 
 export type LoginUserOutput = {
-  token: string;
+  authToken: string;
+  refreshToken: string;
 };
 
 export class LoginUserUseCase implements Usecase<
@@ -26,7 +26,7 @@ export class LoginUserUseCase implements Usecase<
     const { email, password } = input;
     const user = await this.userGateway.findByEmail(email);
     if (!user) {
-      throw new UserNotFoundUsecaseException(
+      throw new CredentialsNotValidUsecaseException(
         `User with email ${email} not found or password is incorrect`,
         `Credenciais inválidas`,
         LoginUserUseCase.name,
@@ -35,13 +35,24 @@ export class LoginUserUseCase implements Usecase<
 
     const isPasswordValid = user.comparePassword(password);
     if (!isPasswordValid) {
-      throw new UserNotFoundUsecaseException(
-        `User with email ${email} not found or password is incorrect`,
-        `Usuário não encontrado ou senha incorreta`,
+      throw new CredentialsNotValidUsecaseException(
+        `Password ${password} for user with email ${email} and id ${user.getId()} is incorrect in ${LoginUserUseCase.name}`,
+        `Credenciais inválidas`,
+        LoginUserUseCase.name,
       );
     }
 
-    const token = this.jwtService.generateToken({ userId: user.getId() });
-    return { token };
+    const authToken = await this.jwtService.generateAuthToken(user.getId());
+
+    const refreshToken = await this.jwtService.generateRefreshToken(
+      user.getId(),
+    );
+
+    const output: LoginUserOutput = {
+      authToken,
+      refreshToken,
+    };
+
+    return output;
   }
 }
