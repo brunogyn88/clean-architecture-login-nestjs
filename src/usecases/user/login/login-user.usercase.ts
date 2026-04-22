@@ -42,11 +42,9 @@ export class LoginUserUseCase implements Usecase<
       );
     }
 
-    const authToken = await this.jwtService.generateAuthToken(user.getId());
+    const authToken = this.jwtService.generateAuthToken(user.getId());
 
-    const refreshToken = await this.jwtService.generateRefreshToken(
-      user.getId(),
-    );
+    const refreshToken = this.jwtService.generateRefreshToken(user.getId());
 
     const output: LoginUserOutput = {
       authToken,

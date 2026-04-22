@@ -26,7 +26,7 @@ export class RefreshAuthTokenUserUseCase implements Usecase<
     const { refreshToken } = input;
 
     const { authToken, userId } =
-      await this.jwtService.generateAuthTokenWithRefreshToken(refreshToken);
+      this.jwtService.generateAuthTokenWithRefreshToken(refreshToken);
 
     const user = await this.userGateway.findById(userId);
 
