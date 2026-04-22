@@ -3,10 +3,18 @@ export type GenerateAuthTokenWithRefreshTokenOutput = {
   userId: string;
 };
 
+export type JwtAuthPayload = {
+  userId: string;
+};
+
+export type JwtRefreshPayload = {
+  userId: string;
+};
+
 export abstract class JwtService {
-  public abstract generateAuthToken(userId: string): Promise<string>;
-  public abstract generateRefreshToken(userId: string): Promise<string>;
+  public abstract generateAuthToken(userId: string): string;
+  public abstract generateRefreshToken(userId: string): string;
   public abstract generateAuthTokenWithRefreshToken(
     refreshToken: string,
-  ): Promise<GenerateAuthTokenWithRefreshTokenOutput>;
+  ): GenerateAuthTokenWithRefreshTokenOutput;
 }
